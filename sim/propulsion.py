@@ -127,7 +127,7 @@ def build_thrust_and_fuel_flow(model: BdxModel):
 
 
 def build_fuel_integration(model: BdxModel, dt: float):
-    capacity = model.mass.fuel_capacity_kg
+    capacity = model.mass.fuel_capacity_kg or model.mass.fuel_mass_kg
 
     @el.map
     def integrate_fuel(fuel: FuelMass, flow: FuelFlow) -> FuelMass:
