@@ -1,0 +1,548 @@
+{
+  "aero": {
+    "allowances": [
+      "Do not clamp alpha or floor CL; publish validity separately.",
+      "Absolute CL/CM depend on the declared trim control and CG."
+    ],
+    "derivative_source": null,
+    "derivatives": null,
+    "drag_polar_fit": {
+      "CD0": 0.018586465721313564,
+      "CL_domain": [
+        -0.2246556944776395,
+        1.0858436158758011
+      ],
+      "equation": "CD = CD0 + k * CL^2",
+      "k": 0.03633107069807702,
+      "rms_residual": 0.0034263352856831455
+    },
+    "linearization": {
+      "CL0": 0.05635308480398227,
+      "CL_alpha_per_rad": 6.645220232969105,
+      "Cm0": 0.14900848117646398,
+      "Cm_alpha_per_rad": -1.8788401352868946,
+      "cm_residual": -0.0006139763959264397,
+      "coefficient_reference": {
+        "angles": "radians",
+        "area": "main-wing planform (122.41 m^2)",
+        "chord": "main-wing MAC (4.18 m)",
+        "moments": "about the declared CG",
+        "span": "main-wing span (34.07 m)"
+      },
+      "evidence_class": "C",
+      "reference_airspeed_mps": 231.29762078201964,
+      "reference_alpha_deg": 4.562780610370641,
+      "reference_altitude_m": 10668.0,
+      "reference_beta_deg": 0.0,
+      "reference_cg_x_m": 14.336653531613829,
+      "trim_control": "tail_incidence",
+      "trim_control_value_deg": -2.1050273765521528
+    },
+    "polar_asset": "aero_tables.npz",
+    "validity_component_required": true
+  },
+  "concept": "ceras-csr01",
+  "created_at": "2026-09-10T15:28:11+00:00",
+  "credibility": "geometry-correlated",
+  "frames": {
+    "body": "X_FORWARD_Y_LEFT_Z_UP",
+    "body_origin_in_geometry_m": [
+      14.336653531613829,
+      0.0,
+      0.0
+    ],
+    "coefficient_adapter": {
+      "force": "wind-axis lift/drag to body with alpha; source +Y right maps to body -Y",
+      "pitch_moment": "tau_y = -Cm*qbar*S*c",
+      "rates": "source p*b/(2V), q*c/(2V), r*b/(2V)",
+      "roll_moment": "tau_x = +Cl*qbar*S*b",
+      "yaw_moment": "tau_z = +Cn*qbar*S*b after beta/r sign conversion"
+    },
+    "coefficient_source": "STANDARD_AEROSPACE_X_FORWARD_Y_RIGHT_Z_DOWN",
+    "geometry": "X_NOSE_TO_TAIL_Y_RIGHT_Z_UP",
+    "geometry_to_body_matrix": [
+      [
+        -1.0,
+        0.0,
+        0.0,
+        14.336653531613829
+      ],
+      [
+        0.0,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        -0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "glb": "X_FORWARD_Y_LEFT_Z_UP_CG_ORIGIN",
+    "moment_reference": "CG",
+    "world": "ENU_Z_UP"
+  },
+  "limits": {
+    "cl_max": 1.8,
+    "cl_max_basis": "aircraft",
+    "dash_mach_cap": 0.78,
+    "negative_g": -1.0,
+    "positive_g": 2.5,
+    "safety_factor": 1.5,
+    "stall_speed_max_mps": 75.0
+  },
+  "manifest": {
+    "aero_tables": {
+      "path": "aero_tables.npz",
+      "role": "aerodynamic_lookup_tables",
+      "sha256": "6df1805db9cc65d2922d1cba63e8d16aaff14117619e674e3df72cc4740b9c95",
+      "size_bytes": 2139
+    },
+    "geometry_component_engine_pod_1": {
+      "path": "geometry/component_engine_pod_1.stl",
+      "role": "verified_geometry_component_engine_pod_1",
+      "sha256": "2bd66bba83115d3230748e4eb0482fe0e3ce375e2f4c62dd3b7395ada5655eb3",
+      "size_bytes": 214215
+    },
+    "geometry_component_engine_pod_2": {
+      "path": "geometry/component_engine_pod_2.stl",
+      "role": "verified_geometry_component_engine_pod_2",
+      "sha256": "7162e06d773cb8952de9fa2abdc51b3bd3d4290cae2a078bdabdb1a2a1e4a123",
+      "size_bytes": 212055
+    },
+    "geometry_component_fin_c": {
+      "path": "geometry/component_fin_c.stl",
+      "role": "verified_geometry_component_fin_c",
+      "sha256": "47d272e992c295a70726087456b9ef75d894c9e7cf9d980c5049d0d0d149129e",
+      "size_bytes": 163859
+    },
+    "geometry_component_fuselage": {
+      "path": "geometry/component_fuselage.stl",
+      "role": "verified_geometry_component_fuselage",
+      "sha256": "f1363472eb6e8f9f9719715ffe8e061bf7038a2e20ecb350d68145d841709c53",
+      "size_bytes": 225861
+    },
+    "geometry_component_htail": {
+      "path": "geometry/component_htail.stl",
+      "role": "verified_geometry_component_htail",
+      "sha256": "e4c875759f8504c6382ba7e16446775c28fb0bc4615b7db5b2a09f25de7099f0",
+      "size_bytes": 257509
+    },
+    "geometry_component_wing": {
+      "path": "geometry/component_wing.stl",
+      "role": "verified_geometry_component_wing",
+      "sha256": "9707ac620bb3e0710ad9eb12a5c45b48867199e9e3cd48d5b87926749f9176e5",
+      "size_bytes": 258431
+    },
+    "geometry_vsp3": {
+      "path": "geometry/ceras-csr01.vsp3",
+      "role": "verified_geometry_vsp3",
+      "sha256": "9f921de2a1c2a32cd95c405afcf6bd3af94cffb1ba60171cc342b2c5d872f942",
+      "size_bytes": 279410
+    },
+    "geometry_whole_stl": {
+      "path": "geometry/ceras-csr01.stl",
+      "role": "verified_geometry_whole_stl",
+      "sha256": "e9601a17939356fb14b9ea34b7aa06bc413f64bc6950b422339280d46cca2808",
+      "size_bytes": 1331855
+    },
+    "integration_guide": {
+      "path": "integration_guide.md",
+      "role": "integration_guide",
+      "sha256": "ff6ade88b6f0aaa93040bae244aaa75d4faff67cd8a2c9e6880e7c7aa47daee3",
+      "size_bytes": 4735
+    },
+    "propulsion_map": {
+      "path": "propulsion_map.csv",
+      "role": "propulsion_lookup_map",
+      "sha256": "2ffa6f527fa796970e9ee5fc7ee5cac06d4421b595db79c43352a959f109147b",
+      "size_bytes": 1428
+    },
+    "provenance": {
+      "path": "provenance.md",
+      "role": "human_readable_provenance",
+      "sha256": "47314c40f711d7561336f785d5fed5bbadaa8a1c03baeff1efc7474cfadff027",
+      "size_bytes": 897
+    },
+    "render_glb": {
+      "path": "ceras-csr01.glb",
+      "role": "render_mesh_body_frame",
+      "sha256": "8be4c58d1f78377eeec0919197ee35ba10e815ed2b87ea309798767a3684a002",
+      "size_bytes": 66212
+    },
+    "trim_map": {
+      "path": "trim_map.csv",
+      "role": "trim_initialization_map",
+      "sha256": "5fbc18c533baf85110cf86220a7d78185cdf4df9fce5dfe03ee59eb0db92a33d",
+      "size_bytes": 345
+    }
+  },
+  "mass_properties": {
+    "cg_body_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "cg_geometry_m": [
+      14.336653531613829,
+      0.0,
+      0.0
+    ],
+    "cg_z_source": "interpolated fuselage centerline; not a measured vertical CG",
+    "diagonal_approximation_declared": false,
+    "elodin_diagonal_kg_m2": null,
+    "evidence_class": "C",
+    "fuel_capacity_kg": null,
+    "fuel_mass_kg": 18402.0,
+    "fuel_volume_m3": 23.0025,
+    "full_inertia_tensor_kg_m2": null,
+    "inertia_source": null,
+    "manufacturer_listed_mass_kg": null,
+    "manufacturer_mass_state": "not_structured_in_vehicle_spec",
+    "mass_kg": 74102.0,
+    "operating_empty_mass_kg": 42092.0,
+    "reserve_fuel_kg": 920.1
+  },
+  "model_id": "ceras-csr01-baseline",
+  "performance_anchors": {
+    "cruise": {
+      "CD": 0.03035918168820841,
+      "CL": 0.5855488176888276,
+      "alpha_deg": 4.562780610370641,
+      "altitude_m": 10668.0,
+      "mach": 0.7799999999999999,
+      "tas_mps": 231.29762078201964,
+      "throttle": 0.869465051578348
+    },
+    "dash": {
+      "CD": 0.031175308635158477,
+      "CL": 0.588702196114567,
+      "alpha_deg": 4.189881501643886,
+      "altitude_m": 10668.0,
+      "mach": 0.7799999975967824,
+      "tas_mps": 231.2976200693805,
+      "throttle": 0.892838332791365
+    },
+    "negative_g": {
+      "CL": null,
+      "aerodynamic_domain_ok": null,
+      "alpha_deg": null,
+      "failure": null,
+      "load_factor": null,
+      "ok": null,
+      "tas_mps": null
+    },
+    "positive_g": {
+      "CL": null,
+      "aerodynamic_domain_ok": null,
+      "alpha_deg": null,
+      "failure": null,
+      "load_factor": null,
+      "ok": null,
+      "tas_mps": null
+    },
+    "stall": {
+      "cl_max": 1.8,
+      "cl_max_basis": "aircraft_effective",
+      "input_cl_max": 1.8,
+      "input_cl_max_basis": "aircraft",
+      "speed_mps": 73.37997417656598
+    },
+    "validation": {
+      "ok": false,
+      "passed": 11,
+      "total": 12
+    }
+  },
+  "phase": "baseline",
+  "propulsion": {
+    "evidence_class": "C",
+    "map_asset": "propulsion_map.csv",
+    "model": {
+      "deck": {
+        "altitude_scale_m": 10668.0,
+        "extrapolation": "clamp",
+        "interpolation": "condition-idw",
+        "mach_scale": 0.78,
+        "name": "CSR-01 equivalent pair, CeRAS bucket points",
+        "points": [
+          {
+            "altitude_m": 0.0,
+            "fuel_flow_kg_s": 0.54017064,
+            "mach": 0.0,
+            "throttle": 0.2,
+            "thrust_n": 47160.0
+          },
+          {
+            "altitude_m": 0.0,
+            "fuel_flow_kg_s": 1.47959784,
+            "mach": 0.0,
+            "throttle": 0.6,
+            "thrust_n": 141480.0
+          },
+          {
+            "altitude_m": 0.0,
+            "fuel_flow_kg_s": 2.348568,
+            "mach": 0.0,
+            "throttle": 1.0,
+            "thrust_n": 235800.0
+          },
+          {
+            "altitude_m": 10668.0,
+            "fuel_flow_kg_s": 0.16699886,
+            "mach": 0.78,
+            "throttle": 0.2,
+            "thrust_n": 8680.0
+          },
+          {
+            "altitude_m": 10668.0,
+            "fuel_flow_kg_s": 0.45743166,
+            "mach": 0.78,
+            "throttle": 0.6,
+            "thrust_n": 26040.0
+          },
+          {
+            "altitude_m": 10668.0,
+            "fuel_flow_kg_s": 0.726082,
+            "mach": 0.78,
+            "throttle": 1.0,
+            "thrust_n": 43400.0
+          }
+        ]
+      },
+      "diameter_m": 1.61,
+      "dry_mass_kg": 7362.0,
+      "energy_source": "liquid_fuel",
+      "fuel_density_kg_m3": 800.0,
+      "fuel_flow_max_kg_s": 2.348568,
+      "installation": "external",
+      "installation_count": 2,
+      "lateral_offset_m": 5.2,
+      "length_m": 3.2,
+      "max_thrust_sl_n": 235800.0,
+      "min_throttle": 0.2,
+      "nacelle_frontal_cd": 0.01,
+      "name": "Equivalent 2 x V2527-A5 CeRAS rated deck",
+      "thrust_lapse_floor": 0.08,
+      "thrust_lapse_k_mach": 0.35,
+      "tsfc_mach_k": 0.15,
+      "tsfc_part_a": 0.8,
+      "tsfc_part_b": 0.2,
+      "x_m": 11.41,
+      "z_m": -1.85
+    },
+    "provisional": false,
+    "provisional_reason": null,
+    "thrust_application_body_m": {
+      "x_m": 2.9266535316138285,
+      "y_m": 0.0,
+      "z_m": -1.85
+    },
+    "thrust_axis_body": [
+      1.0,
+      0.0,
+      0.0
+    ]
+  },
+  "provenance": {
+    "allowances": [
+      "Attached-flow aerodynamics only; emit a validity flag outside the declared domain.",
+      "Aero/structures solver agreement is verification, not physical-aircraft validation.",
+      "No measured inertia tensor is available; consumers must not invent one from this package."
+    ],
+    "design_sha256": "d516a6f3b48253af8082d7824c0d4c0433d1218c59fea69a15519dc6f9a15ff5",
+    "evidence_classes": {
+      "aerodynamics": "C",
+      "mass_properties": "C",
+      "performance_anchors": "C",
+      "propulsion": "C",
+      "reference_geometry": "C"
+    },
+    "model_source_sha256": "a6c8dc1d3141d433abd3ddb0b298720d1b6b71757f18b7aae87dad693f92dc19",
+    "pipeline_run_id": "b199e86f46db403a973a1af251f14ccf",
+    "source_git_commit": "8c951c09aaa43af77e8b2148c2385894de5d3e5b",
+    "upstream_sha256": {
+      "aero.json": "e7e9387905caa76e51f712377a34624f74ca9a9bcd839034b68205ce0794779f",
+      "geometry.json": "0c8d14f0124b75bbbe49f6da483cf2abfe21bd6901d6494427bc5c0a4bbcbb9d",
+      "mass_breakdown.json": "8786ff0b5b37a78bad1bf379162ad1ef477d3f5bbe1c2648aab4907ff78d8b10",
+      "sizing.json": "87fbdf26eaf9047db33df28bb5f097ec9873cc1696a537af5c0ef9dc72bf4bd5",
+      "structures.json": "772f62090c9d11db139966f8feb2907cc0585dcc3cb6cc08aadcb1338006ef01",
+      "validation.json": "a1a9d1c31e0ff9e7e54c084c7639814d50bce3ff9c74254e7aa00565ea0f20dc"
+    }
+  },
+  "reference_geometry": {
+    "area_m2": 122.41000000000001,
+    "aspect_ratio": 9.482598643901643,
+    "evidence_class": "C",
+    "fuselage": {
+      "fairings": null,
+      "fuel_tank_x_m": 14.0,
+      "length_m": 37.49,
+      "max_height_m": 4.14,
+      "max_width_m": 3.95,
+      "nose_fine_ratio": 0.2,
+      "payload_bay_height_m": 2.2,
+      "payload_bay_length_m": 19.0,
+      "payload_bay_width_m": 3.5,
+      "payload_bay_x_m": 6.0,
+      "stations": [
+        {
+          "bottom_power": 2.0,
+          "height_m": 0.0,
+          "max_width_loc": 0.0,
+          "side_power": 2.0,
+          "top_power": 2.0,
+          "width_m": 0.0,
+          "x_over_length": 0.0,
+          "z_offset_m": 0.0
+        },
+        {
+          "bottom_power": 2.0,
+          "height_m": 3.1,
+          "max_width_loc": 0.0,
+          "side_power": 2.0,
+          "top_power": 2.0,
+          "width_m": 2.7,
+          "x_over_length": 0.08,
+          "z_offset_m": 0.0
+        },
+        {
+          "bottom_power": 2.0,
+          "height_m": 4.14,
+          "max_width_loc": 0.0,
+          "side_power": 2.0,
+          "top_power": 2.0,
+          "width_m": 3.95,
+          "x_over_length": 0.2,
+          "z_offset_m": 0.0
+        },
+        {
+          "bottom_power": 2.0,
+          "height_m": 4.05,
+          "max_width_loc": 0.0,
+          "side_power": 2.0,
+          "top_power": 2.0,
+          "width_m": 3.9,
+          "x_over_length": 0.68,
+          "z_offset_m": 0.0
+        },
+        {
+          "bottom_power": 2.0,
+          "height_m": 2.8,
+          "max_width_loc": 0.0,
+          "side_power": 2.0,
+          "top_power": 2.0,
+          "width_m": 2.2,
+          "x_over_length": 0.9,
+          "z_offset_m": 0.35
+        },
+        {
+          "bottom_power": 2.0,
+          "height_m": 0.0,
+          "max_width_loc": 0.0,
+          "side_power": 2.0,
+          "top_power": 2.0,
+          "width_m": 0.0,
+          "x_over_length": 1.0,
+          "z_offset_m": 0.55
+        }
+      ],
+      "tail_fine_ratio": 0.3
+    },
+    "geometry_assets": [
+      "ceras-csr01.glb",
+      "geometry/ceras-csr01.vsp3",
+      "geometry/ceras-csr01.stl",
+      "geometry/component_fuselage.stl",
+      "geometry/component_wing.stl",
+      "geometry/component_htail.stl",
+      "geometry/component_fin_c.stl",
+      "geometry/component_engine_pod_1.stl",
+      "geometry/component_engine_pod_2.stl"
+    ],
+    "horizontal_tail": {
+      "area_m2": 34.12794000000001,
+      "incidence_deg": 0.0,
+      "le_sweep_deg": 30.0,
+      "root_chord_m": 4.15,
+      "span_m": 12.46,
+      "t_over_c": 0.1,
+      "taper": 0.32,
+      "x_le_m": 31.3,
+      "z_m": 1.45
+    },
+    "mac_m": 4.180000000000001,
+    "span_m": 34.07,
+    "vertical_tail": {
+      "area_m2": 24.970399999999998,
+      "cant_deg": 0.0,
+      "count": 1,
+      "le_sweep_deg": 40.0,
+      "root_attachment": "derived",
+      "root_chord_m": 5.6,
+      "span_m": 6.86,
+      "t_over_c": 0.1,
+      "taper": 0.3,
+      "x_le_m": 30.6,
+      "y_root_m": 0.0,
+      "z_root_m": 1.75
+    },
+    "wing": {
+      "airfoil": "2412",
+      "area_m2": 122.41000000000001,
+      "aspect_ratio": 9.482598643901643,
+      "dihedral_deg": 5.0,
+      "le_sweep_deg": 25.0,
+      "mac_m": 4.180000000000001,
+      "root_chord_m": 6.108488762310252,
+      "sections": null,
+      "span_m": 34.07,
+      "t_over_c": 0.12,
+      "taper": 0.17636198300988576,
+      "tip_chord_m": 1.0773051913146388,
+      "twist_root_deg": 2.0,
+      "twist_tip_deg": -2.0,
+      "x_ac_m": 14.08982007794167,
+      "x_le_mac_m": 13.04482007794167,
+      "x_le_root_m": 10.0,
+      "y_mac_m": 6.529637728852366,
+      "z_root_m": -0.75
+    },
+    "x_ac_m_geometry": 14.08982007794167,
+    "x_le_mac_m_geometry": 13.04482007794167
+  },
+  "schema_version": "1.0",
+  "trim_map_asset": "trim_map.csv",
+  "validity": {
+    "attached_flow_alpha_deg": [
+      -12.0,
+      12.0
+    ],
+    "derivatives_local_only": false,
+    "extrapolation_policy": "flag_invalid_do_not_clamp",
+    "mach": [
+      0.0,
+      0.78
+    ],
+    "notes": [
+      "Polar is attached-flow analysis; it is not a stall/post-stall model.",
+      "Control/rate derivatives, when present, are local linearizations."
+    ],
+    "polar_table_alpha_deg": [
+      -2.0,
+      8.0
+    ],
+    "reynolds_per_m": [
+      6125080.377694639,
+      6125080.377694639
+    ]
+  }
+}
