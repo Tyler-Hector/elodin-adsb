@@ -137,7 +137,7 @@ def build_fuel_integration(model: BdxModel, dt: float):
 
 
 def build_mass_update(model: BdxModel, fallbacks: ClassDFallbacks):
-    empty_mass = model.mass.operating_empty_mass_kg
+    empty_mass = model.mass.mass_kg - model.mass.fuel_mass_kg
     inertia_diag = jnp.array(
         [
             fallbacks.inertia.ixx_kg_m2,

@@ -150,7 +150,7 @@ def load_scenario(
     # Both scenarios fly full 6-DOF, which the package alone cannot support:
     # explicit class-D opt-in, logged at startup (guide §9.2).
     model.require_mode(bdx_model.MODE_CLASS_D_6DOF, allow_class_d=True)
-    model.require_credibility("analysis-correlated")
+    model.require_credibility("geometry-correlated")
     fallbacks.log_selection(name)
 
     # validation keeps the Death Valley pad so the package cruise row

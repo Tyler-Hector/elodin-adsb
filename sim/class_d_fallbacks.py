@@ -31,24 +31,24 @@ class ClassDAero:
     # Longitudinal rate/control increments (linearization covers CL0/CLa/Cm0/Cma).
     C_Lq: float = 8.0
     C_Lde: float = 0.4
-    C_mq: float = -20.0
+    C_mq: float = -25.0
     C_mde: float = -1.5
     C_Dde: float = 0.02
 
     # Lateral-directional (all whitepaper class-D estimates).
-    C_Ybeta: float = -0.5
+    C_Ybeta: float = -0.9
     C_Yp: float = 0.0
     C_Yr: float = 0.3
     C_Yda: float = 0.0
     C_Ydr: float = 0.15
-    C_lbeta: float = -0.08
+    C_lbeta: float = -0.13
     C_lp: float = -0.5
     C_lr: float = 0.1
     C_lda: float = 0.15
     C_ldr: float = 0.01
-    C_nbeta: float = 0.1
+    C_nbeta: float = 0.12
     C_np: float = -0.03
-    C_nr: float = -0.15
+    C_nr: float = -0.2
     C_nda: float = -0.01
     C_ndr: float = -0.1
 
@@ -61,9 +61,9 @@ class ClassDInertia:
     Held constant through fuel burn (no mass-distribution model to scale by).
     """
 
-    ixx_kg_m2: float = 0.8
-    iyy_kg_m2: float = 2.5
-    izz_kg_m2: float = 3.0
+    ixx_kg_m2: float = 1.3e6
+    iyy_kg_m2: float = 3.0e6
+    izz_kg_m2: float = 4.2e6
 
 
 @dataclass(frozen=True)
@@ -71,11 +71,11 @@ class ClassDActuators:
     """Generic servo/linkage estimates; EA publishes only linear throws (mm),
     unconverted to hinge angles (handoff §13)."""
 
-    servo_tau_s: float = 0.05
+    servo_tau_s: float = 0.1
     max_deflection_deg: float = 25.0
     max_rudder_deflection_deg: float = 30.0
-    max_rate_deg_s: float = 400.0
-    max_rudder_rate_deg_s: float = 350.0
+    max_rate_deg_s: float = 60.0
+    max_rudder_rate_deg_s: float = 50.0
 
 
 @dataclass(frozen=True)
@@ -83,7 +83,7 @@ class ClassDPropulsionDynamics:
     """Spool response estimate (whitepaper §4.1 gives 0.4-0.8 s typical);
     the package propulsion map is steady-state only."""
 
-    spool_tau_s: float = 0.4
+    spool_tau_s: float = 3.0
 
 
 @dataclass(frozen=True)
@@ -105,7 +105,7 @@ class ClassDFallbacks:
         print(f"[class-D] scenario {scenario_name!r} opted into fallback data:")
         for line in self.describe():
             print(f"[class-D]   {line}")
-        print("[class-D] these are whitepaper estimates, not measured BDX values")
+        print("[class-D] these are A320-class estimates, not measured CeRAS values")
 
 
 FALLBACKS = ClassDFallbacks()

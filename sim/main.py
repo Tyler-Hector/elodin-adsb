@@ -60,7 +60,7 @@ def setup_world(
                 ),
                 world_vel=el.SpatialMotion(linear=jnp.asarray(init.vel_ecef), angular=jnp.zeros(3)),
                 inertia=el.SpatialInertia(
-                    mass=MODEL.mass.operating_empty_mass_kg + init.fuel_kg,
+                    mass=MODEL.mass.mass_kg,
                     inertia=np.array(
                         [
                             FALLBACKS.inertia.ixx_kg_m2,
@@ -174,7 +174,7 @@ print(
     f"throttle {SCENARIO.initial.throttle:.3f}"
 )
 print(
-    f"  mass: {MODEL.mass.operating_empty_mass_kg + SCENARIO.initial.fuel_kg:.2f} kg "
+    f"  mass: {MODEL.mass.mass_kg:.2f} kg "
     f"({SCENARIO.initial.fuel_kg:.2f} kg fuel)"
 )
 print(f"Time step: {NUMERICS.dt:.6f} s ({1 / NUMERICS.dt:.0f} Hz)")
