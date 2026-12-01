@@ -40,22 +40,28 @@ def load(path):
 
 
 def lookup_types(icaos):
-    """icao24 -> type code (e.g. A320), cached in data/types.json."""
-    cache_path = ROOT / "data" / "types.json"
-    cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
-    todo = [i for i in icaos if i not in cache]
-    for n, icao in enumerate(todo, 1):
-        try:
-            r = requests.get(META_URL.format(icao), timeout=15)
-            cache[icao] = (r.json().get("typecode") or "?") if r.ok else "?"
-        except (requests.RequestException, ValueError):
-            cache[icao] = "?"
-        print(f"\r  looking up aircraft types {n}/{len(todo)}", end="", flush=True)
-        time.sleep(0.2)
-    if todo:
-        print()
-    cache_path.write_text(json.dumps(cache, indent=1))
-    return cache
+    """icao24 -> type code (e.g. A320), from OpenSky's aircraft database CSV."""
+    db_path = ROOT / "data" / "aircraft_db.csv"
+    if not db_path.exists():
+        print(f"  {db_path} not found; all types will be '?' ")
+        return {}
+    want = set(icaos)
+    types = {}
+    with db_path.open(newline="", encoding="utf-8", errors="replace") as fh:
+        first = fh.readline()
+        quote = "'" if first.startswith("'") else '"'   # newer files use ' quotes
+        fh.seek(0)
+        reader = csv.reader(fh, quotechar=quote)
+        header = [h.strip().strip("'\"").lower() for h in next(reader)]
+        i_icao, i_type = header.index("icao24"), header.index("typecode")
+        for row in reader:
+            if len(row) <= max(i_icao, i_type):
+                continue
+            icao = row[i_icao].strip().strip("'\"").lower()
+            if icao in want:
+                types[icao] = row[i_type].strip().strip("'\"").upper() or "?"
+    print(f"  found types for {len(types)}/{len(want)} cruise aircraft")
+    return types
 
 
 def truth_at(track, t, max_gap=15):
