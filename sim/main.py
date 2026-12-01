@@ -186,30 +186,32 @@ else:
 print()
 
 # RC controller runs alongside the simulation (gamepad or keyboard).
-controller_path = Path(__file__).parent / "controller"
-controller_host = os.environ.get("ELODIN_RC_JET_CONTROLLER_HOST")
-controller_args = ["--host", controller_host] if controller_host else None
-controller_binary = os.environ.get("ELODIN_RC_JET_CONTROLLER_BIN")
-if controller_binary:
-    binary = Path(controller_binary).resolve()
-    if not binary.is_file():
-        raise RuntimeError(f"RC controller binary not found: {binary}")
-    controller = el.s10.PyRecipe.process(
-        name="controller",
-        cmd=str(binary),
-        args=controller_args,
-        ready=el.s10.Ready.delay(100),
-        ready_timeout="120s",
-    )
-else:
-    controller = el.s10.PyRecipe.cargo(
-        name="controller",
-        path=str(controller_path),
-        args=controller_args,
-        ready=el.s10.Ready.delay(100),
-        ready_timeout="120s",
-    )
-world.recipe(controller)
+# Set ELODIN_RC_JET_NO_CONTROLLER=1 to fly hands-off at the solved trim.
+if os.environ.get("ELODIN_RC_JET_NO_CONTROLLER") != "1":
+    controller_path = Path(__file__).parent / "controller"
+    controller_host = os.environ.get("ELODIN_RC_JET_CONTROLLER_HOST")
+    controller_args = ["--host", controller_host] if controller_host else None
+    controller_binary = os.environ.get("ELODIN_RC_JET_CONTROLLER_BIN")
+    if controller_binary:
+        binary = Path(controller_binary).resolve()
+        if not binary.is_file():
+            raise RuntimeError(f"RC controller binary not found: {binary}")
+        controller = el.s10.PyRecipe.process(
+            name="controller",
+            cmd=str(binary),
+            args=controller_args,
+            ready=el.s10.Ready.delay(100),
+            ready_timeout="120s",
+        )
+    else:
+        controller = el.s10.PyRecipe.cargo(
+            name="controller",
+            path=str(controller_path),
+            args=controller_args,
+            ready=el.s10.Ready.delay(100),
+            ready_timeout="120s",
+        )
+    world.recipe(controller)
 
 world.run(
     sim_system,
