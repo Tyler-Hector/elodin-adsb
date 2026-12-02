@@ -81,10 +81,6 @@ Then run `wsl --shutdown`, reopen Ubuntu, and connect the editor to `127.0.0.1:2
 ## Things found along the way
 
 - The rc-jet RC controller holds throttle at ~21%, so the airliner slowly sinks. Fixed by making the controller optional.
-- The CeRAS cruise trim table tops out right at Mach 0.78. Jet-stream ground speeds above that are handled by capping sim airspeed and adding the tailwind back along the track.
-- `Exec.history()` row 0 is all zeros (recorded before the first tick), so it's skipped.
-- db-client in headless mode hit an "Already borrowed" error on v0.21.0, so the replay runs against a live `elodin run`.
-- OpenSky's aircraft metadata API returns 410 Gone; the aircraft database CSV is used instead. OpenSky positions use whole-second timestamps, which adds noticeable position noise at cruise speed.
 
 ## Next steps
 
