@@ -7,10 +7,12 @@ of ADS-B track (line fit). Four predictions of where the plane is --horizon s la
   straight     keep the current track and ground speed
   const_turn   keep turning at the estimated rate
   sim_level    CeRAS 6-DOF, hands-off, started wings-level (what sim_compare.py does)
+  const_turn90 keep turning at 90% of the estimated rate (fairness check)
   sim_banked   CeRAS 6-DOF, hands-off, started in a coordinated turn:
                  bank      = atan(TAS * turn_rate / g)   (capped by --max-bank)
                  alpha     = trimmed for load factor n = 1/cos(bank)
                  rotation  = already turning at the estimated rate
+                 climb     = ADS-B vertical rate; thrust trimmed for drag + climb
 
 The sim has no autopilot, so it only keeps turning as long as the airframe holds
 its bank on its own. The calibration step prints how far the banked sim actually
@@ -46,7 +48,9 @@ with contextlib.redirect_stdout(_quiet):
     from frames import enu_basis, level_attitude_ecef, quaternion_xyzw_from_matrix
     from scenario import Numerics, load_scenario
     from sim import build_system
-    from trim import elevator_for_pitch_balance
+    import atmosphere
+    from frames import apparent_gravity, geodetic_to_ecef
+    from trim import _pitch_elevator, _thrust_to_throttle
     # Borrow setup_world() from main.py, patched so the jet can start already rotating.
     _src = (SIM / "main.py").read_text()
     _head = _src.split("\nMODEL = bdx_model.load()")[0]
@@ -113,35 +117,74 @@ def _roll(phi):
     return np.array([[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]])
 
 
-def make_scenario(alt, tas, hdg, w_dps, max_bank_deg, frame):
-    """Trimmed scenario; if w_dps != 0, start in a coordinated turn. Returns (scenario, ang_vel, bank_deg)."""
+def solve_turn_trim(alt, tas, phi, gamma, lat_deg, lon_deg):
+    """Steady coordinated, climbing/descending turn (extends trim.solve_level_trim).
+
+    lift:  L + T sin(alpha) = W cos(gamma) / cos(phi)
+    path:  T cos(alpha)     = D + W sin(gamma)
+    pitch: Cm(alpha, de) + Cm_thrust = 0
+    Returns (alpha, elevator, throttle, valid, reason).
+    """
+    lin, polar, fb = MODEL.aero.linearization, MODEL.aero.drag_polar, FALLBACKS.aero
+    s = MODEL.reference.area_m2
+    rho = float(atmosphere.density(alt))
+    mach = tas / float(atmosphere.speed_of_sound(alt))
+    q = 0.5 * rho * tas ** 2
+    r = geodetic_to_ecef(np.deg2rad(lat_deg), np.deg2rad(lon_deg), alt)
+    w = MODEL.mass.mass_kg * float(np.linalg.norm(np.asarray(apparent_gravity(r))))
+    lift_needed = w * math.cos(gamma) / math.cos(phi)
+
+    alpha = (lift_needed / (q * s) - lin.cl0) / lin.cl_alpha_per_rad
+    de, thrust = 0.0, 0.0
+    for _ in range(12):
+        cl_req = (lift_needed - thrust * math.sin(alpha)) / (q * s)
+        alpha = (cl_req - lin.cl0 - fb.C_Lde * de) / lin.cl_alpha_per_rad
+        de = _pitch_elevator(MODEL, FALLBACKS, q, alpha, thrust)
+        cl = lin.cl0 + lin.cl_alpha_per_rad * alpha + fb.C_Lde * de
+        cd = polar.cd0 + polar.k * cl ** 2 + fb.C_Dde * abs(de)
+        thrust = max(0.0, (q * s * cd + w * math.sin(gamma)) / math.cos(alpha))
+    throttle, achievable = _thrust_to_throttle(MODEL, alt, mach, thrust)
+
+    a_lo, a_hi = np.deg2rad(MODEL.validity.attached_flow_alpha_deg)
+    m_lo, m_hi = MODEL.validity.mach
+    if not (a_lo <= alpha <= a_hi):
+        return alpha, de, throttle, False, "alpha outside attached-flow range"
+    if not (m_lo <= mach <= m_hi):
+        return alpha, de, throttle, False, "Mach outside model range"
+    # Outside the engine's range the throttle clamps (idle for steep descents,
+    # full power when the climb needs more thrust than available); the sim then
+    # climbs less / descends faster on its own, like the real airframe would.
+    return alpha, de, throttle, True, ""
+
+
+def make_scenario(alt, tas, hdg, w_dps, vr, max_bank_deg, frame):
+    """Trimmed scenario in a steady turn (w_dps) and climb/descent (vr m/s).
+
+    Returns (scenario, ang_vel, bank_deg). w_dps=0 and vr=0 gives the old level start.
+    """
     os.environ["ELODIN_RC_JET_ALTITUDE_M"] = f"{alt:.1f}"
     os.environ["ELODIN_RC_JET_SPEED_MPS"] = f"{tas:.2f}"
     os.environ["ELODIN_RC_JET_HEADING_DEG"] = f"{hdg:.2f}"
     with contextlib.redirect_stdout(io.StringIO()):
         scn = load_scenario(MODEL, FALLBACKS)
-    if abs(w_dps) < 1e-6:
+    if abs(w_dps) < 1e-6 and abs(vr) < 1e-6:
         return scn, np.zeros(3), 0.0
 
     w = math.radians(w_dps)
     phi_max = math.radians(max_bank_deg)
     phi = max(-phi_max, min(phi_max, math.atan(tas * w / G)))
     w = G * math.tan(phi) / tas          # turn rate consistent with the (capped) bank
-    n = 1.0 / math.cos(phi)
+    gamma = math.asin(max(-0.15, min(0.15, vr / tas)))
 
-    # Lift must be n * weight. Trimming level at TAS/sqrt(n) gives the lift
-    # coefficient that produces n * weight at the real TAS -> use its alpha.
-    os.environ["ELODIN_RC_JET_SPEED_MPS"] = f"{tas / math.sqrt(n):.2f}"
-    with contextlib.redirect_stdout(io.StringIO()):
-        scn_n = load_scenario(MODEL, FALLBACKS)
-    os.environ["ELODIN_RC_JET_SPEED_MPS"] = f"{tas:.2f}"
-    alpha = scn_n.initial.alpha_rad
-    throttle = scn.initial.throttle      # level-trim throttle (slightly low for the extra drag)
-    elevator = elevator_for_pitch_balance(MODEL, FALLBACKS, alt, tas, alpha, throttle)
+    alpha, elevator, throttle, ok, why = solve_turn_trim(
+        alt, tas, phi, gamma, scn.site.lat_deg, scn.site.lon_deg)
+    if not ok:
+        raise RuntimeError(f"no turn trim: {why}")
 
     lat, lon = math.radians(scn.site.lat_deg), math.radians(scn.site.lon_deg)
     level = np.asarray(level_attitude_ecef(lat, lon, hdg))
-    att = level @ _roll(phi) @ scenario_mod._pitch_up(alpha)
+    path = level @ scenario_mod._pitch_up(gamma)          # velocity frame: climb angle
+    att = path @ _roll(phi) @ scenario_mod._pitch_up(alpha)
     up = np.asarray(enu_basis(lat, lon))[2]
     ang_world = -w * up                  # heading increasing = clockwise seen from above
     ang = ang_world if frame == "world" else att.T @ ang_world
@@ -149,9 +192,10 @@ def make_scenario(alt, tas, hdg, w_dps, max_bank_deg, frame):
     init = dataclasses.replace(
         scn.initial,
         quat_xyzw=quaternion_xyzw_from_matrix(att),
-        vel_ecef=tas * level[:, 0] + scn.initial.wind_ecef,
+        vel_ecef=tas * path[:, 0] + scn.initial.wind_ecef,
         alpha_rad=alpha,
         elevator_rad=elevator,
+        throttle=throttle,
     )
     return dataclasses.replace(scn, initial=init), ang, math.degrees(phi)
 
@@ -168,9 +212,9 @@ def history_array(hist):
     return arr.reshape(arr.shape[0], -1)
 
 
-def fly(alt, tas, hdg, w_dps, H, max_bank_deg=35.0, frame=None):
+def fly(alt, tas, hdg, w_dps, H, max_bank_deg=35.0, frame=None, vr=0.0):
     """Fly hands-off for H s. Returns (dE, dN, dU, final_heading_deg, bank_deg)."""
-    scn, ang, bank = make_scenario(alt, tas, hdg, w_dps, max_bank_deg, frame or ANG_FRAME)
+    scn, ang, bank = make_scenario(alt, tas, hdg, w_dps, vr, max_bank_deg, frame or ANG_FRAME)
     _ns["_ANG_VEL"] = ang
     with contextlib.redirect_stdout(io.StringIO()):
         world, _jet, _target = setup_world(scn, NUMERICS)
@@ -193,9 +237,10 @@ def fly(alt, tas, hdg, w_dps, H, max_bank_deg=35.0, frame=None):
     return de, dn, d[2], math.degrees(math.atan2(ve, vn)) % 360.0, bank
 
 
-def sim_predict(p, w_dps, H, tas_cap, max_bank):
+def sim_predict(p, w_dps, H, tas_cap, max_bank, use_vr=True):
     tas = min(p["gs"], tas_cap)
-    de, dn, du, hdg_end, bank = fly(p["alt"], tas, p["trk"], w_dps, H, max_bank)
+    vr = p["vr"] if use_vr else 0.0
+    de, dn, du, hdg_end, bank = fly(p["alt"], tas, p["trk"], w_dps, H, max_bank, vr=vr)
     # Steady wind carries the whole air mass: add (gs - tas) along the starting track.
     extra = (p["gs"] - tas) * H
     th = math.radians(p["trk"])
@@ -226,6 +271,10 @@ def calibrate(H_cal=10.0):
     if turned < 0.5 * want:
         print("  WARNING: banked sim turned much less than commanded; the hands-off airframe "
               "is not holding the turn. Results will look like sim_level.")
+    for vr in (+5.0, -5.0):
+        _, _, du, hdg_end, _ = fly(6000, 180, 90, 0.0, H_cal, vr=vr)
+        print(f"Calibration 3 (6000 m, 180 m/s, {vr:+.0f} m/s climb): height change {du:+6.0f} m "
+              f"in {H_cal:.0f} s (want {vr * H_cal:+.0f})")
     print()
 
 
@@ -242,17 +291,20 @@ def report(title, rows):
     print(f"\n{title}  (n={len(rows)})")
     if not rows:
         return
+    print(f"  {'method':<19} {'horizontal miss':<44} vertical median")
     for key, name in (("straight", "straight line"), ("const_turn", "constant turn"),
-                      ("sim_level", "sim, wings level"), ("sim_banked", "sim, banked")):
+                      ("const_turn90", "constant turn 90%"), ("sim_level", "sim, wings level"),
+                      ("sim_banked", "sim, banked+climb")):
         xs = [r[f"{key}_horiz"] for r in rows if r.get(f"{key}_horiz") is not None]
-        print(f"  {name:<17} {stats(xs)}")
+        vs = [abs(r[f"{key}_vert"]) for r in rows if r.get(f"{key}_vert") is not None]
+        if xs:
+            print(f"  {name:<19} {stats(xs):<44} {median(vs):5.0f} m")
     sb = [r for r in rows if r.get("sim_banked_horiz") is not None]
     if sb:
-        beat_ct = sum(r["sim_banked_horiz"] < r["const_turn_horiz"] for r in sb)
-        beat_st = sum(r["sim_banked_horiz"] < r["straight_horiz"] for r in sb)
-        print(f"  banked sim closer than constant turn in {beat_ct}/{len(sb)}, "
-              f"than straight line in {beat_st}/{len(sb)}")
-        print(f"  banked sim vertical |miss| median {median(abs(r['sim_banked_vert']) for r in sb):.0f} m")
+        for key, name in (("const_turn", "constant turn"), ("const_turn90", "constant turn 90%"),
+                          ("straight", "straight line")):
+            beat = sum(r["sim_banked_horiz"] < r[f"{key}_horiz"] for r in sb)
+            print(f"  banked sim closer than {name:<18} in {beat}/{len(sb)}")
 
 
 def main():
@@ -264,8 +316,8 @@ def main():
     ap.add_argument("--turn-thresh", type=float, default=0.15, help="deg/s that counts as turning")
     ap.add_argument("--select", choices=["turning", "all"], default="turning")
     ap.add_argument("--max-tests", type=int, default=60)
-    ap.add_argument("--min-alt", type=float, default=3000.0, help="m; the clean CeRAS model can't trim slow approach flight")
-    ap.add_argument("--min-gs", type=float, default=140.0)
+    ap.add_argument("--min-alt", type=float, default=1500.0, help="m; the clean CeRAS model can't trim slow approach flight")
+    ap.add_argument("--min-gs", type=float, default=110.0)
     ap.add_argument("--tas-cap", type=float, default=225.0)
     ap.add_argument("--max-bank", type=float, default=35.0)
     ap.add_argument("--types", choices=["a320", "all"], default="a320")
@@ -314,9 +366,10 @@ def main():
                    turn_rate_dps=round(w, 3))
         row["straight_horiz"], row["straight_vert"] = miss(predict_straight(p, H), true)
         row["const_turn_horiz"], row["const_turn_vert"] = miss(predict_const_turn(p, w, H), true)
+        row["const_turn90_horiz"], row["const_turn90_vert"] = miss(predict_const_turn(p, 0.9 * w, H), true)
         try:
             if not a.no_level:
-                pred, _, _ = sim_predict(p, 0.0, H, a.tas_cap, a.max_bank)
+                pred, _, _ = sim_predict(p, 0.0, H, a.tas_cap, a.max_bank, use_vr=False)
                 row["sim_level_horiz"], row["sim_level_vert"] = miss(pred, true)
             pred, turned, bank = sim_predict(p, w, H, a.tas_cap, a.max_bank)
             row["sim_banked_horiz"], row["sim_banked_vert"] = miss(pred, true)
