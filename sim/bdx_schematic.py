@@ -247,6 +247,33 @@ def build() -> ui.Schematic:
             ),
         ),
         ui.object_3d(
+            "adsb.world_pos",
+            mesh=ui.glb(
+                "bdx.glb",
+                scale=1.0,
+                translate=(0.0, 0.0, 0.0),
+                rotate=(0.0, 0.0, 0.0),
+                emissivity=0.0,
+                glow=0.0,
+            ),
+            orientation="absolute",
+            icon=ui.icon(
+                builtin="flight_takeoff",
+                color=ui.color(
+                    76,
+                    175,
+                    80,
+                    255,
+                ),
+                size=32.0,
+                visibility=ui.visibility_range(
+                    min=50.0,
+                    max=3.4028235e38,
+                    fade_distance=50.0,
+                ),
+            ),
+        ),
+        ui.object_3d(
             "target.world_pos",
             mesh=ui.glb(
                 "edu-450-v2-drone.glb",
