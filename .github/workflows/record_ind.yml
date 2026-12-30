@@ -1,0 +1,60 @@
+# Records live ADS-B traffic around Indianapolis (KIND) from OpenSky every evening.
+# Each run saves its CSV as a downloadable artifact (kept 90 days).
+#
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   OPENSKY_CLIENT_ID, OPENSKY_CLIENT_SECRET
+#
+# Credit budget: 1 credit per poll. 270 min at 5 s = 3,240 of the 4,000 daily
+# credits, leaving ~760 for your own runs.
+name: Record IND traffic
+
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 22:00 UTC = 5:00 pm Eastern (EST)
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minutes to record (use 2 for a quick test)"
+        required: false
+        default: "270"
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Write OpenSky credentials (never committed)
+        env:
+          OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
+          OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+        run: |
+          python -c "import json, os; json.dump({'clientId': os.environ['OPENSKY_CLIENT_ID'], 'clientSecret': os.environ['OPENSKY_CLIENT_SECRET']}, open('credentials.json', 'w'))"
+
+      - name: Record
+        env:
+          MINUTES: ${{ github.event.inputs.minutes || '270' }}
+        run: |
+          mkdir -p data
+          python adsb/record.py --box 39.20 -86.95 40.25 -85.65 --interval 5 --minutes "$MINUTES"
+
+      - name: Save recording
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ind-states-${{ github.run_id }}
+          path: data/states_*.csv
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Remove credentials
+        if: always()
+        run: rm -f credentials.json
