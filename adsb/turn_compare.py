@@ -397,6 +397,7 @@ def main():
 
     if rows:
         out = ROOT / "data" / f"turn_compare_{int(H)}s.csv"
+        out.parent.mkdir(exist_ok=True)
         keys = list(dict.fromkeys(k for r in rows for k in r))
         with out.open("w", newline="") as fh:
             wr = csv.DictWriter(fh, fieldnames=keys)

@@ -172,6 +172,7 @@ def main():
         print(f"skipped {c}: {reason}")
 
     out = ROOT / "data" / f"sim_compare_{int(a.horizon)}s.csv"
+    out.parent.mkdir(exist_ok=True)
     if rows:
         with out.open("w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0]))
