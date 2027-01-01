@@ -10,7 +10,7 @@ name: Record IND traffic
 
 on:
   schedule:
-    - cron: "0 22 * * *"   # 22:00 UTC = 5:00 pm Eastern (EST)
+    - cron: "17 22 * * *"   # 5:17 pm Eastern
   workflow_dispatch:
     inputs:
       minutes:
