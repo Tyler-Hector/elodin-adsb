@@ -8,12 +8,10 @@ import argparse, csv, json, math, time
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean, median
-import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 R = 6371000.0  # Earth radius, metres
 A320_FAMILY = {"A318", "A319", "A320", "A321", "A19N", "A20N", "A21N"}
-META_URL = "https://opensky-network.org/api/metadata/aircraft/icao/{}"
 
 
 def num(x):
@@ -142,6 +140,7 @@ def main():
     summary("A320 family", [e for e in errs if e["type"] in A320_FAMILY])
 
     out = ROOT / "data" / f"baseline_{int(a.horizon)}s.csv"
+    out.parent.mkdir(exist_ok=True)
     with out.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(errs[0]) if errs else ["icao24"])
         w.writeheader()

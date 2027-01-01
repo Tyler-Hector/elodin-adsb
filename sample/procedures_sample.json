@@ -1,0 +1,114 @@
+[
+ {
+  "kind": "STAR",
+  "proc": "SAMPLE1",
+  "name": "SAMPLE1 SMPAA->SMPDD",
+  "fixes": [
+   {
+    "fix": "SMPAA",
+    "lat": 39.825219,
+    "lon": -86.937435,
+    "pt": "TF",
+    "alt_ft": null
+   },
+   {
+    "fix": "SMPBB",
+    "lat": 39.825219,
+    "lon": -86.528231,
+    "pt": "TF",
+    "alt_ft": null
+   },
+   {
+    "fix": "SMPDD",
+    "lat": 39.591395,
+    "lon": -86.434699,
+    "pt": "TF",
+    "alt_ft": null
+   }
+  ]
+ },
+ {
+  "kind": "STAR",
+  "proc": "SAMPLE2",
+  "name": "SAMPLE2 SMPAA->SMPCC",
+  "fixes": [
+   {
+    "fix": "SMPAA",
+    "lat": 39.825219,
+    "lon": -86.937435,
+    "pt": "TF",
+    "alt_ft": null
+   },
+   {
+    "fix": "SMPBB",
+    "lat": 39.825219,
+    "lon": -86.528231,
+    "pt": "TF",
+    "alt_ft": null
+   },
+   {
+    "fix": "SMPCC",
+    "lat": 39.825219,
+    "lon": -86.154101,
+    "pt": "TF",
+    "alt_ft": null
+   }
+  ]
+ },
+ {
+  "kind": "STAR",
+  "proc": "SAMPLE3",
+  "name": "SAMPLE3 SMPAA->SMPEE",
+  "fixes": [
+   {
+    "fix": "SMPAA",
+    "lat": 39.825219,
+    "lon": -86.937435,
+    "pt": "TF",
+    "alt_ft": null
+   },
+   {
+    "fix": "SMPBB",
+    "lat": 39.825219,
+    "lon": -86.528231,
+    "pt": "TF",
+    "alt_ft": null
+   },
+   {
+    "fix": "SMPEE",
+    "lat": 40.059042,
+    "lon": -86.434699,
+    "pt": "TF",
+    "alt_ft": null
+   }
+  ]
+ },
+ {
+  "kind": "STAR",
+  "proc": "SAMPLE4",
+  "name": "SAMPLE4 SMPFF->SMPHH",
+  "fixes": [
+   {
+    "fix": "SMPFF",
+    "lat": 39.447504,
+    "lon": -85.709823,
+    "pt": "TF",
+    "alt_ft": null
+   },
+   {
+    "fix": "SMPGG",
+    "lat": 39.447504,
+    "lon": -86.037186,
+    "pt": "TF",
+    "alt_ft": null
+   },
+   {
+    "fix": "SMPHH",
+    "lat": 39.789246,
+    "lon": -86.037186,
+    "pt": "TF",
+    "alt_ft": null
+   }
+  ]
+ }
+]

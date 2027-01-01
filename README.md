@@ -2,6 +2,8 @@
 
 Can a physics-based 6-DOF flight sim predict where a real airliner will be 30 seconds from now? This repo tests that with [Elodin](https://github.com/elodin-sys/elodin): it flies an A320-class model from real ADS-B starting states and compares the result against where the plane actually went, and against a simple straight-line guess.
 
+**Want to try it or help?** [CONTRIBUTING.md](CONTRIBUTING.md) gets you running with only Python, using a small invented sample.
+
 ## Results so far
 
 30 s ahead, A320 family (A319/A320/A321/neo) in cruise, 106 tests from two OpenSky recordings around Indianapolis:

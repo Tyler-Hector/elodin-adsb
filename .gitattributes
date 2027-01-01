@@ -1,0 +1,2 @@
+# Keep the invented sample identical on every system
+sample/* text eol=lf

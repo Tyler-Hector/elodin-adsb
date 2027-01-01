@@ -211,6 +211,7 @@ def main():
         return
 
     out = ROOT / "data" / f"turn_baseline_{int(H)}s.csv"
+    out.parent.mkdir(exist_ok=True)
     with out.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
