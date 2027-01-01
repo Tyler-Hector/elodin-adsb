@@ -10,13 +10,18 @@ name: Record IND traffic
 
 on:
   schedule:
-    - cron: "17 22 * * *"   # 5:17 pm Eastern
+    - cron: "17 22 * * *"   # 22:17 UTC = 5:17 pm Eastern (EST), off the hour so GitHub doesn't drop it
   workflow_dispatch:
     inputs:
       minutes:
         description: "Minutes to record (use 2 for a quick test)"
         required: false
         default: "270"
+      airport:
+        description: "Which area to record"
+        type: choice
+        options: [IND, EWR]
+        default: IND
 
 jobs:
   record:
@@ -42,15 +47,21 @@ jobs:
       - name: Record
         env:
           MINUTES: ${{ github.event.inputs.minutes || '270' }}
+          AIRPORT: ${{ github.event.inputs.airport || 'IND' }}
         run: |
           mkdir -p data
-          python adsb/record.py --box 39.20 -86.95 40.25 -85.65 --interval 5 --minutes "$MINUTES"
+          if [ "$AIRPORT" = "EWR" ]; then
+            BOX="40.35 -74.65 41.05 -73.75"   # Newark / New York
+          else
+            BOX="39.20 -86.95 40.25 -85.65"   # Indianapolis
+          fi
+          python adsb/record.py --box $BOX --interval 5 --minutes "$MINUTES"
 
       - name: Save recording
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ind-states-${{ github.run_id }}
+          name: ${{ github.event.inputs.airport || 'IND' }}-states-${{ github.run_id }}
           path: data/states_*.csv
           retention-days: 90
           if-no-files-found: warn
